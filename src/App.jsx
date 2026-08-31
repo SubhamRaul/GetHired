@@ -1,6 +1,4 @@
-import { useState } from 'react'
 import './App.css'
-import {Button} from './components/ui/Button'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import AppLayout from './layouts/AppLayout'
 import LandingPage from './pages/LandingPage'

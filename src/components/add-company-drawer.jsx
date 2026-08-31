@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import {
   Drawer,
   DrawerClose,
@@ -13,7 +12,7 @@ import { Input } from "./ui/input";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import useFetch from "@/hooks/use-fetch";
+import useFetch from "@/Hooks/Use-fetch";
 import { addNewCompany } from "@/api/apiCompanies";
 import { BarLoader } from "react-spinners";
 import { useEffect } from "react";
@@ -59,7 +58,7 @@ const AddCompanyDrawer = ({ fetchCompanies }) => {
     if (dataAddCompany?.length > 0) {
       fetchCompanies();
     }
-  }, [loadingAddCompany]);
+  }, [dataAddCompany?.length, fetchCompanies]);
 
   return (
     <Drawer>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from './ui/button'
 import { Show, SignIn, SignInButton, SignUpButton, UserButton, useUser } from '@clerk/react'
@@ -12,11 +12,7 @@ function Header() {
   const userRole = user?.publicMetadata?.role ?? user?.unsafeMetadata?.role;
 
   const [searchParams , setSearchParams] = useSearchParams();
-  useEffect(()=>{
-    if(searchParams.get('sign-in')){
-      setShowSignIn(true);
-    }
-  },[searchParams])
+  const signInOpen = showSignIn || searchParams.get('sign-in') === 'true';
 
   const HandleOverlayClick = (e)=>{
     if(e.target === e.currentTarget){
@@ -64,7 +60,7 @@ function Header() {
       </nav>
 
       {
-      showSignIn && (
+      signInOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50"
           onClick={HandleOverlayClick}
         > 

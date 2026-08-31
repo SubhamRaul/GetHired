@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { useNavigate } from 'react-router-dom';
 
 const Onboarding = () => {
-  const {isSignedIn,user,isLoaded} = useUser();
+  const {user,isLoaded} = useUser();
 
   const Navigate = useNavigate();
 

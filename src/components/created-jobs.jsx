@@ -1,8 +1,8 @@
 import { getMyJobs } from "@/api/apiJobs";
-import useFetch from "@/hooks/use-fetch";
+import useFetch from "@/Hooks/Use-fetch";
 import { useUser } from "@clerk/react";
 import { BarLoader } from "react-spinners";
-import JobCard from "./jobCard";
+import JobCard from "./JobCard";
 import { useEffect } from "react";
 
 const CreatedJobs = () => {

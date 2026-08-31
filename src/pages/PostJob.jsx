@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import useFetch from "@/hooks/use-fetch";
+import useFetch from "@/Hooks/Use-fetch";
 import { useUser } from "@clerk/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import MDEditor from "@uiw/react-md-editor";
@@ -60,12 +60,12 @@ const PostJob = () => {
       ...data,
       recruiter_id: user.id,
       isOpen: true,
-    });
+    }).catch(() => {});
   };
 
   useEffect(() => {
     if (dataCreateJob?.length > 0) navigate("/jobs");
-  }, [loadingCreateJob]);
+  }, [dataCreateJob?.length, navigate]);
 
   const {
     loading: loadingCompanies,
@@ -84,7 +84,9 @@ const PostJob = () => {
     return <BarLoader className="mb-4" width={"100%"} color="#36d7b7" />;
   }
 
-  if (user?.unsafeMetadata?.role !== "recruiter") {
+  const userRole = user?.publicMetadata?.role ?? user?.unsafeMetadata?.role;
+
+  if (userRole !== "recruiter") {
     return <Navigate to="/jobs" />;
   }
 
@@ -142,7 +144,7 @@ const PostJob = () => {
                 <SelectContent>
                   <SelectGroup>
                     {companies?.map(({ name, id }) => (
-                      <SelectItem key={name} value={id}>
+                      <SelectItem key={name} value={String(id)}>
                         {name}
                       </SelectItem>
                     ))}

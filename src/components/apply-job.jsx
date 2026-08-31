@@ -15,7 +15,7 @@ import { Label } from "./ui/label";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import useFetch from "@/hooks/use-fetch";
+import useFetch from "@/Hooks/Use-fetch";
 import { applyToJob } from "@/api/apiApplications";
 import { BarLoader } from "react-spinners";
 
@@ -34,7 +34,9 @@ const schema = z.object({
       (file) =>
         file[0] &&
         (file[0].type === "application/pdf" ||
-          file[0].type === "application/msword"),
+          file[0].type === "application/msword" ||
+          file[0].type ===
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
       { message: "Only PDF or Word documents are allowed" }
     ),
 });
@@ -65,10 +67,12 @@ export function ApplyJobDrawer({ user, job, fetchJob, applied = false }) {
       name: user.fullName,
       status: "applied",
       resume: data.resume[0],
-    }).then(() => {
-      fetchJob();
-      reset();
-    });
+    })
+      .then(() => {
+        fetchJob();
+        reset();
+      })
+      .catch(() => {});
   };
   
   return (

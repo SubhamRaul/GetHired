@@ -1,13 +1,15 @@
 import { useSession } from "@clerk/react";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 const useFetch = (cb , options = {}) => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const { session } = useSession();
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
 
-  const fn = async (...args) => {
+  const fn = useCallback(async (...args) => {
     if (!session) return;
 
     setLoading(true);
@@ -17,16 +19,18 @@ const useFetch = (cb , options = {}) => {
         
       const supabaseAccessToken = await session.getToken({ template: "supabase" });
 
-      const response = await cb(supabaseAccessToken, options ,  ...args);
+      const response = await cb(supabaseAccessToken, optionsRef.current, ...args);
       setData(response);
       setError(null);
+      return response;
 
     } catch (err) {
       setError(err);
+      throw err;
     } finally {
       setLoading(false);
     }
-  };
+  }, [cb, session]);
 
   return { data, loading, error, fn };
 };

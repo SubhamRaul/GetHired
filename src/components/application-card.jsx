@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { Boxes, BriefcaseBusiness, Download, School } from "lucide-react";
 import {
   Card,
@@ -15,7 +14,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { updateApplicationStatus } from "@/api/apiApplications";
-import useFetch from "@/hooks/use-fetch";
+import useFetch from "@/Hooks/Use-fetch";
 import { BarLoader } from "react-spinners";
 
 const ApplicationCard = ({ application, isCandidate = false }) => {
@@ -28,13 +27,11 @@ const ApplicationCard = ({ application, isCandidate = false }) => {
 
   const { loading: loadingHiringStatus, fn: fnHiringStatus } = useFetch(
     updateApplicationStatus,
-    {
-      job_id: application.job_id,
-    }
+    { application_id: application.id }
   );
 
   const handleStatusChange = (status) => {
-    fnHiringStatus(status).then(() => fnHiringStatus());
+    fnHiringStatus(status).catch(() => {});
   };
 
   return (

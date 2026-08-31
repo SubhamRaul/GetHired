@@ -16,8 +16,9 @@ import {
 import { ApplyJobDrawer } from "@/components/apply-job";
 import ApplicationCard from "@/components/application-card";
 
-import useFetch from "@/hooks/use-fetch";
-import { getSingleJob, updateHiringStatus } from "@/api/apiJobs";
+import useFetch from "@/Hooks/Use-fetch";
+import { getJobApplications, getSingleJob, updateHiringStatus } from "@/api/apiJobs";
+import { getApplicationForJob } from "@/api/apiApplications";
 
 const Job = () => {
   const { id } = useParams();
@@ -30,6 +31,16 @@ const Job = () => {
   } = useFetch(getSingleJob, {
     job_id: id,
   });
+
+  const { data: applications, fn: fnApplications } = useFetch(
+    getJobApplications,
+    { job_id: id }
+  );
+
+  const { data: candidateApplication, fn: fnCandidateApplication } = useFetch(
+    getApplicationForJob,
+    { candidate_id: user?.id, job_id: id }
+  );
 
   const { loading: loadingHiringStatus, fn: fnHiringStatus } = useFetch(
     updateHiringStatus,
@@ -45,7 +56,15 @@ const Job = () => {
 
   useEffect(() => {
     if (isLoaded) fnJob();
-  }, [isLoaded]);
+  }, [isLoaded, fnJob]);
+
+  useEffect(() => {
+    if (job && user?.id === job.recruiter_id) {
+      fnApplications();
+    } else if (job && user?.id) {
+      fnCandidateApplication();
+    }
+  }, [fnApplications, fnCandidateApplication, job, user?.id]);
 
   if (!isLoaded || loadingJob) {
     return <BarLoader className="mb-4" width={"100%"} color="#36d7b7" />;
@@ -65,7 +84,7 @@ const Job = () => {
           <MapPinIcon className="mt-0.5" /> {job?.location}
         </div>
         <div className="flex gap-2 text-slate-200">
-          <Briefcase className="mt-0.5" /> {job?.applications?.length} Applicants
+          <Briefcase className="mt-0.5" /> {job?.application_count?.[0]?.count ?? 0} Applicants
         </div>
         <div className="flex gap-2 text-slate-200">
           {job?.isOpen ? (
@@ -120,14 +139,14 @@ const Job = () => {
           job={job}
           user={user}
           fetchJob={fnJob}
-          applied={job?.applications?.find((ap) => ap.candidate_id === user.id)}
+          applied={candidateApplication}
         />
       )}
       {loadingHiringStatus && <BarLoader width={"100%"} color="#36d7b7" />}
-      {job?.applications?.length > 0 && job?.recruiter_id === user?.id && (
+      {applications?.length > 0 && job?.recruiter_id === user?.id && (
         <div className="flex flex-col gap-2">
           <h2 className="font-bold mb-4 text-xl ml-1">Applications</h2>
-          {job?.applications.map((application) => {
+          {applications.map((application) => {
             return (
               <ApplicationCard key={application.id} application={application} />
             );

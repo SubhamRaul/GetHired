@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { Heart, MapPinIcon, Trash2Icon } from "lucide-react";
 import { Button } from "./ui/button";
 import {
@@ -9,10 +8,10 @@ import {
   CardTitle,
 } from "./ui/card";
 import { Link } from "react-router-dom";
-import useFetch from "@/hooks/use-fetch";
+import useFetch from "@/Hooks/Use-fetch";
 import { deleteJob, saveJob } from "@/api/apiJobs";
 import { useUser } from "@clerk/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BarLoader } from "react-spinners";
 
 const JobCard = ({
@@ -29,26 +28,18 @@ const JobCard = ({
     job_id: job.id,
   });
 
-  const {
-    loading: loadingSavedJob,
-    data: savedJob,
-    fn: fnSavedJob,
-  } = useFetch(saveJob);
+  const { loading: loadingSavedJob, fn: fnSavedJob } = useFetch(saveJob, {
+    alreadySaved: saved,
+  });
 
   const handleSaveJob = async () => {
     const nextSavedState = !saved;
     setSaved(nextSavedState);
 
     try {
-      await fnSavedJob(
-        {
-          user_id: user.id,
-          job_id: job.id,
-        },
-        { alreadySaved: saved }
-      );
+      await fnSavedJob({ user_id: user.id, job_id: job.id });
       onJobAction();
-    } catch (error) {
+    } catch {
       setSaved(saved);
     }
   };
@@ -57,10 +48,6 @@ const JobCard = ({
     await fnDeleteJob();
     onJobAction();
   };
-
-  useEffect(() => {
-    if (savedJob !== undefined) setSaved(savedJob?.length > 0);
-  }, [savedJob]);
 
   return (
     <Card className="flex flex-col">

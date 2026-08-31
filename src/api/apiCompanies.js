@@ -7,7 +7,7 @@ export async function getCompanies(token) {
 
   if (error) {
     console.error("Error fetching Companies:", error);
-    return null;
+    throw error;
   }
 
   return data;

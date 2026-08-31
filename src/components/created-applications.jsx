@@ -2,7 +2,7 @@ import { useUser } from "@clerk/react";
 import ApplicationCard from "./application-card";
 import { useEffect } from "react";
 import { getApplications } from "@/api/apiApplications";
-import useFetch from "@/hooks/use-fetch";
+import useFetch from "@/Hooks/Use-fetch";
 import { BarLoader } from "react-spinners";
 
 const CreatedApplications = () => {

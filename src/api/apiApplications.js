@@ -34,17 +34,17 @@ export async function applyToJob(token, _, jobData) {
 }
 
 // - Edit Application Status ( recruiter )
-export async function updateApplicationStatus(token, { job_id }, status) {
+export async function updateApplicationStatus(token, { application_id }, status) {
   const supabase = await supabaseClient(token);
   const { data, error } = await supabase
     .from("applications")
     .update({ status })
-    .eq("job_id", job_id)
+    .eq("id", application_id)
     .select();
 
-  if (error || data.length === 0) {
+  if (error) {
     console.error("Error Updating Application Status:", error);
-    return null;
+    throw error;
   }
 
   return data;
@@ -59,7 +59,23 @@ export async function getApplications(token, { user_id }) {
 
   if (error) {
     console.error("Error fetching Applications:", error);
-    return null;
+    throw error;
+  }
+
+  return data;
+}
+
+export async function getApplicationForJob(token, { candidate_id, job_id }) {
+  const supabase = await supabaseClient(token);
+  const { data, error } = await supabase
+    .from("applications")
+    .select("id")
+    .eq("candidate_id", candidate_id)
+    .eq("job_id", job_id)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
   }
 
   return data;

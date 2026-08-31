@@ -1,18 +1,18 @@
 import { getSavedJobs } from "@/api/apiJobs";
-import JobCard from "@/components/jobCard";
-import useFetch from "@/hooks/use-fetch";
+import JobCard from "@/components/JobCard";
+import useFetch from "@/Hooks/Use-fetch";
 import { useUser } from "@clerk/react";
 import { useEffect } from "react";
 import { BarLoader } from "react-spinners";
 
 const SavedJobs = () => {
-  const { isLoaded } = useUser();
+  const { isLoaded, user } = useUser();
 
   const {
     loading: loadingSavedJobs,
     data: savedJobs,
     fn: fnSavedJobs,
-  } = useFetch(getSavedJobs);
+  } = useFetch(getSavedJobs, { user_id: user?.id });
 
   useEffect(() => {
     if (isLoaded) {

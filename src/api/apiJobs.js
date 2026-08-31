@@ -1,9 +1,15 @@
 import supabaseClient from "@/utils/supabase";
 
-export async function getJobs(token , {location , company_id, searchQuery}) {
+export async function getJobs(token , {location , company_id, searchQuery, user_id}) {
     try{
         const supabase = await supabaseClient(token);
-        let query = supabase.from("jobs").select("* , company:companies(name,logo_url) , saved:saved_jobs(id)");
+        let query = supabase
+          .from("jobs")
+          .select("* , company:companies(name,logo_url) , saved:saved_jobs!left(id,user_id)");
+
+        if (user_id) {
+            query = query.eq("saved.user_id", user_id);
+        }
 
         if (location) {
             query = query.eq("location", location);
@@ -18,7 +24,7 @@ export async function getJobs(token , {location , company_id, searchQuery}) {
         const { data, error } = await query;
         if (error){
             console.log("Error fetching jobs :",error);
-            return null;
+            throw error;
         }
         return data;
     } catch (error) {
@@ -27,15 +33,16 @@ export async function getJobs(token , {location , company_id, searchQuery}) {
     }
 };
 
-export async function getSavedJobs(token) {
+export async function getSavedJobs(token, { user_id }) {
   const supabase = await supabaseClient(token);
   const { data, error } = await supabase
     .from("saved_jobs")
-    .select("*, job: jobs(*, company: companies(name,logo_url))");
+    .select("*, job: jobs(*, company: companies(name,logo_url))")
+    .eq("user_id", user_id);
 
   if (error) {
     console.error("Error fetching Saved Jobs:", error);
-    return null;
+    throw error;
   }
 
   return data;
@@ -46,7 +53,7 @@ export async function getSingleJob(token, { job_id }) {
   let query = supabase
     .from("jobs")
     .select(
-      "*, company: companies(name,logo_url), applications: applications(*)"
+      "*, company: companies(name,logo_url), application_count: applications(count)"
     )
     .eq("id", job_id)
     .single();
@@ -55,7 +62,21 @@ export async function getSingleJob(token, { job_id }) {
 
   if (error) {
     console.error("Error fetching Job:", error);
-    return null;
+    throw error;
+  }
+
+  return data;
+}
+
+export async function getJobApplications(token, { job_id }) {
+  const supabase = await supabaseClient(token);
+  const { data, error } = await supabase
+    .from("applications")
+    .select("*, job:jobs(title, company:companies(name))")
+    .eq("job_id", job_id);
+
+  if (error) {
+    throw error;
   }
 
   return data;
@@ -75,7 +96,7 @@ export async function saveJob(token, { alreadySaved }, saveData) {
 
     if (deleteError) {
       console.error("Error removing saved job:", deleteError);
-      return data;
+      throw deleteError;
     }
 
     return data;
@@ -88,7 +109,7 @@ export async function saveJob(token, { alreadySaved }, saveData) {
 
     if (insertError) {
       console.error("Error saving job:", insertError);
-      return data;
+      throw insertError;
     }
 
     return data;
@@ -106,7 +127,7 @@ export async function updateHiringStatus(token, { job_id }, isOpen) {
 
   if (error) {
     console.error("Error Updating Hiring Status:", error);
-    return null;
+    throw error;
   }
 
   return data;
@@ -123,7 +144,7 @@ export async function getMyJobs(token, { recruiter_id }) {
 
   if (error) {
     console.error("Error fetching Jobs:", error);
-    return null;
+    throw error;
   }
 
   return data;

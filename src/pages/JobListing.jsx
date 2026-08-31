@@ -31,7 +31,7 @@ const JobListing = () => {
   const [company_id, setCompany_id] = React.useState("");
   const [searchQuery, setSearchQuery] = React.useState("");
   const [companyPage, setCompanyPage] = React.useState(1);
-  const {isLoaded} = useUser();
+  const {isLoaded, user} = useUser();
 
   const companiesPerPage = 6;
 
@@ -40,7 +40,7 @@ const JobListing = () => {
     data: jobs,
     loading: loadingJobs,
   } = useFetch(getJobs , {
-    location, company_id, searchQuery
+    location, company_id, searchQuery, user_id: user?.id
   });
   const {
     fn: fnCompanies,
@@ -58,7 +58,7 @@ const JobListing = () => {
     if (isLoaded) {
       fetchJobs();
     }
-  },[isLoaded, location, company_id, searchQuery]);
+  },[company_id, fetchJobs, isLoaded, location, searchQuery]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -141,7 +141,7 @@ const JobListing = () => {
             <SelectGroup>
               {paginatedCompanies.map(({ name, id }) => {
                 return (
-                  <SelectItem key={name} value={id}>
+                  <SelectItem key={name} value={String(id)}>
                     {name}
                   </SelectItem>
                 );

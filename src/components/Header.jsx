@@ -8,7 +8,9 @@ function Header() {
 
   const [showSignIn , setShowSignIn] = useState(false);
 
-  const user = useUser();
+  const { user } = useUser();
+  const userRole = user?.publicMetadata?.role ?? user?.unsafeMetadata?.role;
+
   const [searchParams , setSearchParams] = useSearchParams();
   useEffect(()=>{
     if(searchParams.get('sign-in')){
@@ -37,7 +39,7 @@ function Header() {
           </Show>
           <Show when="signed-in">
             
-              {user?.unsafeMetadata?.role === 'recruiter' && (
+              {userRole === 'recruiter' && (
                 <Link to="/post-job">
                   <Button variant="destructive" className="rounded-full">
                     <PenBox size={20} className="mr-2" />

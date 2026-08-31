@@ -11,7 +11,8 @@ const Onboarding = () => {
 
   const handleRoleSelection = async (role) => {
     await user.update({
-      unsafeMetadata:{role},
+      publicMetadata: { role },
+      unsafeMetadata: { role },
     }).then(()=>{
       Navigate(role === 'candidate' ? '/jobs' : '/post-job');
     }).catch((error)=>{
@@ -19,11 +20,13 @@ const Onboarding = () => {
     });
   };
 
+  const userRole = user?.publicMetadata?.role ?? user?.unsafeMetadata?.role;
+
   useEffect(()=>{
-    if(user?.unsafeMetadata?.role){
-      user?.unsafeMetadata.role === 'candidate' ? Navigate('/jobs') : Navigate('/post-job');
+    if(userRole){
+      userRole === 'candidate' ? Navigate('/jobs') : Navigate('/post-job');
     }
-  }, [user]);
+  }, [userRole, Navigate]);
 
   if(!isLoaded){
     return <BarLoader className="mb-4" width={"100%"} color="#36d7b7" />

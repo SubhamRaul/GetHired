@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Button } from './ui/button'
-import { Show, SignIn, SignInButton, SignUpButton, UserButton, useUser } from '@clerk/react'
+import { Show, SignIn, UserButton, useUser } from '@clerk/react'
 import { BriefcaseBusiness, Heart, PenBox } from 'lucide-react'
 
 function Header() {
@@ -65,6 +65,7 @@ function Header() {
           onClick={HandleOverlayClick}
         > 
           <SignIn
+              signInForceRedirectUrl="/onboarding"
               signUpForceRedirectUrl="/onboarding"
               fallbackRedirectUrl="/onboarding" 
           />

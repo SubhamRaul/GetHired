@@ -11,7 +11,6 @@ const Onboarding = () => {
 
   const handleRoleSelection = async (role) => {
     await user.update({
-      publicMetadata: { role },
       unsafeMetadata: { role },
     }).then(()=>{
       Navigate(role === 'candidate' ? '/jobs' : '/post-job');
